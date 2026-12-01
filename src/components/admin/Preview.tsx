@@ -5,6 +5,9 @@ import Education from "@/components/sections/Education";
 import Experience from "@/components/sections/Experience";
 import Hero from "@/components/sections/Hero";
 import Skills from "@/components/sections/Skills";
+import { useEffect, useState } from "react";
+import { skillIcon } from "@/app/(admin)/admin/actions";
+import type { SkillIconData } from "@/lib/skillIconData";
 import { getDictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/locales";
 import { type Draft, type EditorKind, itemPreview, profilePreview } from "@/lib/adminDraft";
@@ -20,8 +23,27 @@ type Props = {
   siblings?: Skill[];
 };
 
+// Ícone da competência em edição, vindo do servidor (logo da marca); enquanto não chega, vale o plano B.
+function useSkillIcon(name: string, enabled: boolean): SkillIconData | undefined {
+  const [found, setFound] = useState<{ name: string; icon: SkillIconData } | null>(null);
+  useEffect(() => {
+    if (!enabled || !name.trim()) return;
+    let alive = true;
+    const id = setTimeout(() => {
+      skillIcon(name).then((icon) => alive && setFound({ name, icon }), () => undefined);
+    }, 250);
+    return () => {
+      alive = false;
+      clearTimeout(id);
+    };
+  }, [name, enabled]);
+  return found?.name === name ? found.icon : undefined;
+}
+
 export default function Preview({ kind, draft, locale, onLocale, fileUrl, siblings = [] }: Props) {
   const dict = getDictionary(locale);
+  const editingSkill = kind === "skill" ? itemPreview("skill", draft, locale) : null;
+  const liveIcon = useSkillIcon(editingSkill?.name ?? "", kind === "skill");
 
   function body() {
     switch (kind) {
@@ -46,7 +68,7 @@ export default function Preview({ kind, draft, locale, onLocale, fileUrl, siblin
       case "language":
         return <p className="text-sm text-muted">Idiomas não aparecem no site, só no currículo em PDF.</p>;
       case "skill": {
-        const item = itemPreview("skill", draft, locale);
+        const item = { ...editingSkill!, icon: liveIcon };
         const merged = siblings.some((s) => s.id === item.id)
           ? siblings.map((s) => (s.id === item.id ? item : s))
           : [...siblings, item];

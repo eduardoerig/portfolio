@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { fileUrl } from "@/lib/fileUrl";
 import { pick, pickList, pickNull, toLevel } from "@/lib/localize";
+import { resolveSkillIcon } from "@/lib/skillIcons";
 import { ORDER } from "@/lib/tables";
 import type { Locale } from "@/i18n/locales";
 import type { Portfolio } from "@/lib/types";
@@ -51,6 +52,7 @@ export async function getPortfolio(locale: Locale): Promise<Portfolio> {
       name: pick(locale, s.name, s.nameEn),
       group: pick(locale, s.group, s.groupEn),
       level: toLevel(s.level),
+      icon: resolveSkillIcon(pick(locale, s.name, s.nameEn)),
     })),
     education: education.map((e) => ({
       id: e.id,

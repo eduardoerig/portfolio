@@ -712,3 +712,20 @@ section[id] {
     }
   }
 }
+
+/* Competência sem logo nem ícone por assunto: iniciais num selo do mesmo tamanho dos ícones (15px). */
+.skill-monogram {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  color: var(--muted);
+}
+.skill-monogram::after {
+  content: attr(data-text);
+  font: 700 7px/1 var(--font-mono), monospace;
+}
+.chip:hover .skill-monogram {
+  color: var(--fg);
+}

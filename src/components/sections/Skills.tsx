@@ -27,7 +27,7 @@ export default function Skills({ skills, dict }: { skills: Skill[]; dict: Dictio
                   className={skill.level ? `chip chip-${skill.level}` : "chip"}
                   style={{ "--i": j } as CSSProperties}
                 >
-                  <SkillIcon name={skill.name} />
+                  <SkillIcon name={skill.name} icon={skill.icon} />
                   {skill.name}
                   {skill.level && <span className="text-xs opacity-70">{dict.skills[skill.level]}</span>}
                 </li>

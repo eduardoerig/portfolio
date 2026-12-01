@@ -8,6 +8,7 @@ import RowActions from "@/components/admin/RowActions";
 import type { Locale } from "@/i18n/locales";
 import { itemTitle } from "@/lib/itemTitle";
 import { pick, toLevel } from "@/lib/localize";
+import { resolveSkillIcon } from "@/lib/skillIcons";
 import { ORDER, table, type Kind } from "@/lib/tables";
 
 const SECTIONS: Record<string, { kind: Kind; title: string }> = {
@@ -37,7 +38,10 @@ export default async function SectionPage({ params, searchParams }: Props) {
   // Prévia da competência: as visíveis, localizadas como o site faz, nos dois idiomas.
   const visible = rows.filter((r) => r.visible);
   const localized = (locale: Locale) =>
-    visible.map((s) => ({ id: s.id, name: pick(locale, s.name as string, s.nameEn as string | null), group: pick(locale, s.group as string, s.groupEn as string | null), level: toLevel(s.level as string | null) }));
+    visible.map((s) => {
+      const name = pick(locale, s.name as string, s.nameEn as string | null);
+      return { id: s.id, name, group: pick(locale, s.group as string, s.groupEn as string | null), level: toLevel(s.level as string | null), icon: resolveSkillIcon(name) };
+    });
   const siblings = kind === "skill" ? { pt: localized("pt"), en: localized("en") } : undefined;
 
   const open = Boolean(novo || editing);
@@ -60,7 +64,7 @@ export default async function SectionPage({ params, searchParams }: Props) {
         <ul className="flex flex-col gap-3">
           {rows.map((r, i) => (
             <ListRow key={r.id} rowKey={`${kind}:${r.id}`}>
-              <ItemCard kind={kind} row={r} href={`${base}?editar=${r.id}`} />
+              <ItemCard kind={kind} row={r} href={`${base}?editar=${r.id}`} icon={kind === "skill" ? resolveSkillIcon(String(r.name)) : undefined} />
               <RowActions kind={kind} id={r.id} name={itemTitle(kind, r)} visible={r.visible} editHref={`${base}?editar=${r.id}`} first={i === 0} last={i === rows.length - 1} />
             </ListRow>
           ))}

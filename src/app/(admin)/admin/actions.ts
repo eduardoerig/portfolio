@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import type { EditorKind } from "@/lib/adminDraft";
 import { db } from "@/lib/db";
+import { resolveSkillIcon } from "@/lib/skillIcons";
+import type { SkillIconData } from "@/lib/skillIconData";
 import { parseForm, schemaFor } from "@/lib/formSchema";
 import { TITLE_KEY } from "@/lib/itemTitle";
 import { moveItem } from "@/lib/reorder";
@@ -274,4 +276,12 @@ export async function move(kind: Kind, id: number, dir: "up" | "down"): Promise<
     reordered.map((row, order) => t.update({ where: { id: row.id }, data: { order } }) as ReturnType<typeof db.project.update>),
   );
   refresh();
+}
+
+// ---------- Ícone da competência (prévia ao vivo) ----------
+
+// O painel mostra na hora qual ícone a competência vai ter enquanto você digita o nome.
+export async function skillIcon(name: string): Promise<SkillIconData> {
+  await requireAdmin();
+  return resolveSkillIcon(String(name).slice(0, 80));
 }

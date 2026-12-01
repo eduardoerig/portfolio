@@ -1,3 +1,5 @@
+import type { SkillIconData } from "@/lib/skillIconData";
+
 export type Profile = {
   name: string;
   role: string;
@@ -31,7 +33,8 @@ export type Experience = {
 
 // null = sem rótulo.
 export type SkillLevel = "learning" | "intermediate" | null;
-export type Skill = { id: number; name: string; group: string; level: SkillLevel };
+// icon: decidido no servidor (lib/skillIcons); sem ele, o componente usa o plano B (ícone por assunto ou iniciais).
+export type Skill = { id: number; name: string; group: string; level: SkillLevel; icon?: SkillIconData };
 
 export type Education = {
   id: number;

@@ -3,6 +3,7 @@ import { fileUrl } from "@/lib/fileUrl";
 import { toLevel } from "@/lib/localize";
 import type { Kind, Row } from "@/lib/tables";
 import SkillIcon from "@/components/icons/SkillIcon";
+import type { SkillIconData } from "@/lib/skillIconData";
 import GuardedLink from "./GuardedLink";
 
 const LEVEL = { learning: "Aprendendo", intermediate: "Intermediário" } as const;
@@ -13,7 +14,7 @@ const missingEn = (row: Row) =>
   Object.keys(row).some((k) => k.endsWith("En") && blank(row[k]) && !blank(row[k.slice(0, -2)]));
 
 // Mini-cartão da lista: o cartão todo leva ao editor. As ações ficam fora do link (irmãs), para não aninhar botão em <a>.
-export default function ItemCard({ kind, row, href }: { kind: Kind; row: Row; href: string }) {
+export default function ItemCard({ kind, row, href, icon }: { kind: Kind; row: Row; href: string; icon?: SkillIconData }) {
   const s = (k: string) => String(row[k] ?? "");
   const level = kind === "skill" ? toLevel(row.level as string | null) : undefined;
 
@@ -28,7 +29,7 @@ export default function ItemCard({ kind, row, href }: { kind: Kind; row: Row; hr
         ))}
       <span className="flex min-w-0 flex-col gap-1 break-words">
         <span className="flex flex-wrap items-center gap-2">
-          {kind === "skill" && <span className="chip inline-flex items-center gap-1"><SkillIcon name={s("name")} />{s("name")}{level && ` · ${LEVEL[level]}`}</span>}
+          {kind === "skill" && <span className="chip inline-flex items-center gap-1"><SkillIcon name={s("name")} icon={icon} />{s("name")}{level && ` · ${LEVEL[level]}`}</span>}
           {kind === "project" && <span>{s("title")}</span>}
           {kind === "experience" && <span>{s("role")} · {s("company")}</span>}
           {kind === "education" && <span>{s("course")} · {s("school")}</span>}
